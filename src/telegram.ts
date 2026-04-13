@@ -14,6 +14,39 @@ export function getBaseUrl(): string {
   return baseUrl.replace(/\/$/, '');
 }
 
+function getRssAccessKey(): string | undefined {
+  const raw =
+    process.env.TELEGRAM_RSS_ACCESS_KEY ??
+    process.env.RSSHub_ACCESS_KEY ??
+    process.env.RSSHUB_ACCESS_KEY;
+
+  const trimmed = raw?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+function buildTelegramChannelJsonUrl(normalizedChannel: string): string {
+  const pathUrl = `${getBaseUrl()}${TELEGRAM_CHANNEL_ENDPOINT}${encodeURIComponent(normalizedChannel)}`;
+  const url = new URL(pathUrl);
+  url.searchParams.set('format', 'json');
+  const accessKey = getRssAccessKey();
+  if (accessKey) {
+    url.searchParams.set('key', accessKey);
+  }
+  return url.toString();
+}
+
+function redactUrlForLog(urlString: string): string {
+  try {
+    const parsed = new URL(urlString);
+    if (parsed.searchParams.has('key')) {
+      parsed.searchParams.set('key', '***');
+    }
+    return parsed.toString();
+  } catch {
+    return urlString.replace(/([?&])key=[^&]*/i, '$1key=***');
+  }
+}
+
 export function getCacheTtlMinutes(): number {
   const rawValue = process.env.TELEGRAM_CACHE_TTL_MINUTES;
 
@@ -78,19 +111,20 @@ export async function fetchChannelPosts(
     return [];
   }
 
-  const url = `${getBaseUrl()}${TELEGRAM_CHANNEL_ENDPOINT}${normalizedChannel}?format=json`;
+  const url = buildTelegramChannelJsonUrl(normalizedChannel);
+  const safeUrl = redactUrlForLog(url);
   let response: Response;
 
   try {
     response = await fetch(url);
   } catch (error) {
     const detail = formatFetchFailure(error);
-    throw new Error(`Failed to reach RSS service at ${url} — ${detail}`);
+    throw new Error(`Failed to reach RSS service at ${safeUrl} — ${detail}`);
   }
 
   if (!response.ok) {
     throw new Error(
-      `Failed to fetch ${normalizedChannel}: ${response.status} ${response.statusText}`,
+      `Failed to fetch ${normalizedChannel}: ${response.status} ${response.statusText} (${safeUrl})`,
     );
   }
 

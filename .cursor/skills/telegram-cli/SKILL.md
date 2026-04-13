@@ -32,6 +32,7 @@ State files (config + cache) and `.env` live next to the **installed package roo
    - **`TELEGRAM_RSS_BASE_URL`** — base URL of the service that serves  
      `/telegram/channel/<username>?format=json`  
      (optional alias: **`BASE_URL`**).
+   - **`TELEGRAM_RSS_ACCESS_KEY`** — only if your RSSHub (or proxy) requires `?key=...`; must match **`ACCESS_KEY`** on the server.
 
 3. Build the CLI (the published `bin` points at compiled JS):
 
@@ -107,7 +108,17 @@ pnpm unlink --global
 | Variable | Default | Meaning |
 |----------|---------|---------|
 | `TELEGRAM_RSS_BASE_URL` / `BASE_URL` | (required for `read`) | Origin of the RSS JSON API (no trailing slash required). |
+| `TELEGRAM_RSS_ACCESS_KEY` | (none) | RSSHub **`key`** query param; aliases **`RSSHub_ACCESS_KEY`**, **`RSSHUB_ACCESS_KEY`**. |
 | `TELEGRAM_CACHE_TTL_MINUTES` | `10` | Minutes before cached channel data is considered stale. |
+
+## RSSHub Docker example (ACCESS_KEY)
+
+This repo includes **`deploy/rsshub/docker-compose.yml`**: same stack as a typical self-hosted RSSHub (redis, browserless) plus **`ACCESS_KEY`** and a **`/healthz`** healthcheck.
+
+1. `cd deploy/rsshub`
+2. Copy **`.env.example`** → **`.env`**, set a long random **`ACCESS_KEY`**
+3. `docker compose up -d`
+4. Point **`TELEGRAM_RSS_BASE_URL`** at `http://<host>:1200` and set **`TELEGRAM_RSS_ACCESS_KEY`** in telegram-cli’s `.env` to the **same** secret.
 
 ## Where data is stored
 

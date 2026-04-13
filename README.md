@@ -54,6 +54,7 @@ To remove the global link: `pnpm unlink --global`.
 
 ## Notes
 
-- CLI reads from `${TELEGRAM_RSS_BASE_URL}/telegram/channel/:channel?format=json`.
+- Example **RSSHub** stack with **`ACCESS_KEY`**: `deploy/rsshub/docker-compose.yml` (see `deploy/rsshub/.env.example`). When enabled, set **`TELEGRAM_RSS_ACCESS_KEY`** in this repo’s `.env` to the same value.
+- CLI reads from `${TELEGRAM_RSS_BASE_URL}/telegram/channel/:channel?format=json` (adds `&key=...` when `TELEGRAM_RSS_ACCESS_KEY` is set).
 - Saved state lives in `.telegram-cli/config.json` and `.telegram-cli/cache.json`.
 - Cache is TTL-based and meant for speed, not offline-first behavior.
