@@ -78,9 +78,15 @@ export async function fetchChannelPosts(
     return [];
   }
 
-  const response = await fetch(
-    `${getBaseUrl()}${TELEGRAM_CHANNEL_ENDPOINT}${normalizedChannel}?format=json`,
-  );
+  const url = `${getBaseUrl()}${TELEGRAM_CHANNEL_ENDPOINT}${normalizedChannel}?format=json`;
+  let response: Response;
+
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    const detail = formatFetchFailure(error);
+    throw new Error(`Failed to reach RSS service at ${url} — ${detail}`);
+  }
 
   if (!response.ok) {
     throw new Error(
@@ -136,4 +142,17 @@ export function filterPostsByDays(
 function parseTimestamp(input: string): number {
   const timestamp = Date.parse(input);
   return Number.isNaN(timestamp) ? 0 : timestamp;
+}
+
+function formatFetchFailure(error: unknown): string {
+  if (!(error instanceof Error)) {
+    return String(error);
+  }
+
+  const cause = error.cause;
+  if (cause instanceof Error && cause.message) {
+    return `${error.message}: ${cause.message}`;
+  }
+
+  return error.message;
 }

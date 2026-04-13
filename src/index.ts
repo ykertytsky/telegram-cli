@@ -4,6 +4,7 @@ import { Command } from 'commander';
 import dotenv from 'dotenv';
 import path from 'node:path';
 import { printPosts } from './output';
+import { progress } from './progress';
 import {
   getCachePath,
   getConfigPath,
@@ -150,6 +151,12 @@ async function getPostsFromConfig(
   }
 
   if (channelsToFetch.length > 0) {
+    const label =
+      channelsToFetch.length === 1
+        ? channelsToFetch[0]
+        : `${channelsToFetch.length} channels`;
+    progress(`Fetching ${label}…`);
+
     await Promise.all(
       channelsToFetch.map(async (channel) => {
         try {
@@ -159,6 +166,7 @@ async function getPostsFromConfig(
             posts,
           };
           cachedPosts.push(...posts);
+          progress(`  ✓ ${channel} — ${posts.length} post(s)`);
         } catch (error) {
           const message =
             error instanceof Error ? error.message : String(error);
@@ -166,6 +174,11 @@ async function getPostsFromConfig(
 
           const fallbackPosts = cache.channels[channel]?.posts ?? [];
           cachedPosts.push(...fallbackPosts);
+          if (fallbackPosts.length > 0) {
+            progress(
+              `  ⚠ ${channel} — using ${fallbackPosts.length} cached post(s)`,
+            );
+          }
         }
       }),
     );

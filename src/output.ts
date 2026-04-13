@@ -3,7 +3,6 @@ import type { TelegramPost } from './types';
 export function printPosts(posts: TelegramPost[]): void {
   for (const [index, post] of posts.entries()) {
     const parts = [
-      `${index + 1}. ${post.title || '(untitled)'}`,
       `Source: ${post.source}`,
       `Date: ${formatDate(post.pubDate)}`,
       `Link: ${post.link}`,

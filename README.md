@@ -40,6 +40,18 @@ pnpm build
 node dist/index.js read --days 3
 ```
 
+## Global `telegram` on your PATH
+
+After `pnpm build`, from the repo root:
+
+```bash
+pnpm link --global
+```
+
+Then in any directory: `telegram read --days 3`. Config, cache, and `.env` stay in this repo’s root (the linked package), not in each shell cwd.
+
+To remove the global link: `pnpm unlink --global`.
+
 ## Notes
 
 - CLI reads from `${TELEGRAM_RSS_BASE_URL}/telegram/channel/:channel?format=json`.
