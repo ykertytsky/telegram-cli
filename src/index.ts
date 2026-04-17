@@ -3,7 +3,7 @@
 import { Command } from 'commander';
 import dotenv from 'dotenv';
 import path from 'node:path';
-import { printPosts } from './output';
+import { printPosts, printPostsInteractive } from './output';
 import { progress } from './progress';
 import {
   getCachePath,
@@ -39,32 +39,44 @@ program
     'Only include posts from the last N days',
     parsePositiveInt,
   )
+  .option('-i, --interactive', 'Read posts page by page in terminal')
   .option('--refresh', 'Ignore fresh cache entries and refetch channels')
-  .action(async (options: { days?: number; refresh?: boolean }) => {
-    const config = await readConfig();
+  .action(
+    async (options: {
+      days?: number;
+      interactive?: boolean;
+      refresh?: boolean;
+    }) => {
+      const config = await readConfig();
 
-    if (config.channels.length === 0) {
-      console.error(
-        `No channels saved. Add one with: telegram channels add <username>`,
+      if (config.channels.length === 0) {
+        console.error(
+          `No channels saved. Add one with: telegram channels add <username>`,
+        );
+        process.exitCode = 1;
+        return;
+      }
+
+      const posts = await getPostsFromConfig(
+        config.channels,
+        Boolean(options.refresh),
       );
-      process.exitCode = 1;
-      return;
-    }
+      const filteredPosts = filterPostsByDays(posts, options.days);
 
-    const posts = await getPostsFromConfig(
-      config.channels,
-      Boolean(options.refresh),
-    );
-    const filteredPosts = filterPostsByDays(posts, options.days);
+      if (filteredPosts.length === 0) {
+        const suffix = options.days ? ` in last ${options.days} day(s)` : '';
+        console.log(`No posts found${suffix}.`);
+        return;
+      }
 
-    if (filteredPosts.length === 0) {
-      const suffix = options.days ? ` in last ${options.days} day(s)` : '';
-      console.log(`No posts found${suffix}.`);
-      return;
-    }
+      if (options.interactive) {
+        await printPostsInteractive(filteredPosts);
+        return;
+      }
 
-    printPosts(filteredPosts);
-  });
+      printPosts(filteredPosts);
+    },
+  );
 
 const channelsCommand = program
   .command('channels')

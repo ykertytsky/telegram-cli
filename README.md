@@ -5,6 +5,7 @@ Small TypeScript CLI for reading Telegram news through an RSS-to-JSON endpoint.
 ## MVP scope
 
 - `telegram read`
+- `telegram read --interactive`
 - `telegram channels add <usernames...>`
 - `telegram channels list`
 - `telegram channels remove <usernames...>`
@@ -33,6 +34,14 @@ pnpm exec tsx src/index.ts channels add ssternenko lachentyt
 pnpm exec tsx src/index.ts read --days 3
 ```
 
+Interactive pagination:
+
+```bash
+pnpm exec tsx src/index.ts read --days 3 --interactive
+```
+
+Use `Enter` or `n` for next page, `p` for previous page, `f` for first, `l` for last, a page number to jump, and `q` to quit.
+
 5. Or build once and use the compiled CLI:
 
 ```bash
@@ -48,7 +57,7 @@ After `pnpm build`, from the repo root:
 pnpm link --global
 ```
 
-Then in any directory: `telegram read --days 3`. Config, cache, and `.env` stay in this repo’s root (the linked package), not in each shell cwd.
+Then in any directory: `telegram read --days 3` or `telegram read --interactive`. Config, cache, and `.env` stay in this repo’s root (the linked package), not in each shell cwd.
 
 To remove the global link: `pnpm unlink --global`.
 
