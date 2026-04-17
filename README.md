@@ -40,7 +40,7 @@ Interactive pagination:
 pnpm exec tsx src/index.ts read --days 3 --interactive
 ```
 
-Use `Enter` or `n` for next page, `p` for previous page, `f` for first, `l` for last, a page number to jump, and `q` to quit.
+Use `Up`/`Down` or `j`/`k` to move one post at a time, `g` for the first post, `G` for the last post, and `q` to quit. The interactive view keeps a 5-post window on screen, tries to keep the active post centered, and gives the active post the full description while surrounding posts stay as compact previews.
 
 5. Or build once and use the compiled CLI:
 
